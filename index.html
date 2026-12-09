@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+ <meta name="theme-color" content="#0f172a" />
+ <title>Aurora Place Arena Departure</title>
+ <style>
+ * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+ body {
+ background-color: #0f172a;
+ color: #f8fafc;
+ margin: 0;
+ padding: 16px;
+ display: flex;
+ justify-content: center;
+ }
+ .app { width: 100%; max-width: 420px; }
+ h1 { font-size: 1.35rem; margin: 4px 0 2px; text-align: center; }
+ .subtitle { font-size: 0.8rem; color: #94a3b8; text-align: center; margin-bottom: 18px; }
+ .card {
+ background: #1e293b;
+ padding: 16px;
+ border-radius: 16px;
+ box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+ margin-bottom: 16px;
+ }
+ label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+ input[type="text"], input[type="time"], input[type="number"] {
+ width: 100%;
+ padding: 12px;
+ border-radius: 10px;
+ border: 1px solid #334155;
+ background: #0f172a;
+ color: #fff;
+ font-size: 1rem;
+ margin-bottom: 14px;
+ }
+ input:focus { outline: 2px solid #38bdf8; border-color: transparent; }
+ .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+ .toggle-btn {
+ padding: 12px;
+ border-radius: 10px;
+ border: 1px solid #334155;
+ background: #0f172a;
+ color: #94a3b8;
+ font-weight: 700;
+ font-size: 0.95rem;
+ cursor: pointer;
+ }
+ .toggle-btn.active {
+ background: #0284c7;
+ color: #fff;
+ border-color: #38bdf8;
+ }
+ .calc-btn {
+ width: 100%;
+ padding: 14px;
+ border: none;
+ border-radius: 12px;
+ background: #22c55e;
+ color: #052e16;
+ font-size: 1.05rem;
+ font-weight: 800;
+ cursor: pointer;
+ }
+ .calc-btn:active { transform: scale(0.98); }
+ .result-card {
+ background: #1e293b;
+ border: 2px solid #38bdf8;
+ border-radius: 16px;
+ padding: 18px;
+ text-align: center;
+ display: none;
+ }
+ .leave-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8; font-weight:
+700; }
+ .leave-time { font-size: 2.6rem; font-weight: 900; margin: 4px 0 12px; color: #fff; }
+ .details { text-align: left; font-size: 0.88rem; color: #cbd5e1; border-top: 1px solid #334155; padding-top: 12px;
+line-height: 1.6; }
+ .details span { float: right; font-weight: 700; color: #f8fafc; }
+ .suggestions {
+ background: #0f172a;
+ border: 1px solid #334155;
+ border-radius: 10px;
+ margin-top: -10px;
+ margin-bottom: 14px;
+ max-height: 160px;
+ overflow-y: auto;
+ display: none;
+ }
+ .suggestion-item { padding: 10px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 0.9rem; }
+ .suggestion-item:hover { background: #1e293b; }
+ .custom-box { display: none; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 14px; border:
+1px dashed #f59e0b; }
+ </style>
+</head>
+<body>
+<div class="app">
+ <h1>Arena Departure</h1>
+ <div class="subtitle">From Aurora Place (Range Rd 213 &amp; Twp Rd 530)</div>
+ <div class="card">
+ <label for="arenaInput">Arena Name, Town, or Acronym (e.g. SOC)</label>
+ <input type="text" id="arenaInput" placeholder="Type arena name..." autocomplete="off" />
+ <div id="suggestions" class="suggestions"></div>
+ <div id="customBox" class="custom-box">
+ <label for="customMins" style="color:#fbbf24;">Not in list - enter drive minutes from Aurora Place:</label>
+ <input type="number" id="customMins" placeholder="e.g. 25" style="margin-bottom:0;" />
+ </div>
+ <label>Event Type</label>
+ <div class="toggle-group">
+ <button type="button" class="toggle-btn active" id="btnPractice" onclick="setType('practice')">Practice (30m)</
+button>
+ <button type="button" class="toggle-btn" id="btnGame" onclick="setType('game')">Game (60m)</button>
+ </div>
+ <label for="startTime">Ice / Start Time</label>
+ <input type="time" id="startTime" value="18:30" />
+ <button class="calc-btn" onclick="calculate()">Calculate Leave Time</button>
+ </div>
+ <div class="result-card" id="resultCard">
+ <div class="leave-label">Leave House At</div>
+ <div class="leave-time" id="resLeave">--:--</div>
+ <div class="details">
+ <div>Arena: <span id="resArena"></span></div>
+ <div>Start Time: <span id="resStart"></span></div>
+ <div>Arrive By: <span id="resArrive"></span></div>
+ <div>Road Drive: <span id="resDrive"></span></div>
+ <div>Wiggle Room: <span id="resWiggle"></span></div>
+ </div>
+ </div>
+</div>
+<script>
+const ARENAS = {
+ "Ardrossan Recreation Complex": 9,
+ "Millennium Place (Sherwood Park)": 18,
+ "Glen Allan Recreation Complex (Sherwood Park)": 20,
+ "Strathcona Olympiette Centre": 21,
+ "Sherwood Park Arena": 22,
+ "Dow Centennial Centre (Fort Sask)": 21,
+ "Jubilee Recreation Centre (Fort Sask)": 22,
+ "Fort Saskatchewan Sportsplex": 22,
+ "Karol Maschmeyer Arena (Bruderheim)": 30,
+ "Mundare Recreation Centre": 29,
+ "Lamont Arena": 33,
+ "Vegreville Recreation Centre": 45,
+ "Andrew Community Centre": 49,
+ "Clareview Community Recreation Centre": 24,
+ "Londonderry Arena": 27,
+ "Meadows Community Recreation Centre": 29,
+ "Kenilworth Arena": 29,
+ "Michael Cameron Arena": 29,
+ "Glengarry Arena": 30,
+ "Kildare Arena": 30,
+ "Russ Barnes Arena": 31,
+ "Downtown Community Arena (Rogers Place)": 32,
+ "Mill Woods Recreation Centre": 33,
+ "Donnan Arena": 33,
+ "Castledowns Arena": 33,
+ "Grand Trunk Arena": 33,
+ "George S Hughes Arena": 33,
+ "Oliver Arena": 34,
+ "Kinsmen Twin Arenas": 35,
+ "Rollie Miles Athletic Centre": 35,
+ "Confederation Arena": 36,
+ "Servus Credit Union Place (St Albert)": 30,
+ "Jarome Iginla Arena (St Albert)": 31,
+ "Kinex Arena (St Albert)": 31,
+ "Mark Messier Arena (St Albert)": 31,
+ "Amesbury Arena (St Albert)": 31,
+ "Danny MacDonald Arena (St Albert)": 31,
+ "Westmount Arena": 36,
+ "Crestwood Arena": 37,
+ "Terwillegar Community Recreation Centre": 38,
+ "TREC Arena": 38,
+ "Jasper Place Arena": 40,
+ "Bill Hunter Arena": 40,
+ "Canadian Athletic Club (CAC) Arena": 40,
+ "Callingwood Twin Arenas": 41,
+ "River Cree Twin Rinks (Enoch)": 44,
+ "Tofield Arena": 32,
+ "New Sarepta Agri-Plex": 38,
+ "Hay Lakes Recreation Centre": 42,
+ "Holden Complex": 48,
+ "Camrose Recreation Centre": 53,
+ "Encampment Arena (Camrose)": 53,
+ "Ken Nichol Regional Recreation Centre (Beaumont)": 39,
+ "Beaumont Sport and Recreation Centre": 40,
+ "Leduc Recreation Centre (LRC)": 48,
+ "Alexandra Arena (Leduc)": 48,
+ "GFL Twin Arena (Devon)": 49,
+ "Calmar Arena": 56,
+ "Millet Agriplex": 58,
+ "Gibbons Arena": 36,
+ "Morinville Leisure Centre": 40,
+ "Bon Accord Arena": 41,
+ "Pembina Place (Redwater)": 46,
+ "TransAlta Tri Leisure Centre (Spruce Grove)": 47,
+ "Grant Fuhr Arena (Spruce Grove)": 47,
+ "Stu Barnes Arena (Spruce Grove)": 47,
+ "Glenn Hall Centennial Arena (Stony Plain)": 52,
+ "Legal Arena": 52
+};
+const ALIASES = {
+ "soc": "Strathcona Olympiette Centre",
+ "olympiette": "Strathcona Olympiette Centre",
+ "arc": "Ardrossan Recreation Complex",
+ "millennium": "Millennium Place (Sherwood Park)",
+ "dcc": "Dow Centennial Centre (Fort Sask)",
+ "jrc": "Jubilee Recreation Centre (Fort Sask)",
+ "dca": "Downtown Community Arena (Rogers Place)",
+ "rogers": "Downtown Community Arena (Rogers Place)",
+ "cac": "Canadian Athletic Club (CAC) Arena",
+ "lrc": "Leduc Recreation Centre (LRC)",
+ "knrrc": "Ken Nichol Regional Recreation Centre (Beaumont)",
+ "ken nichol": "Ken Nichol Regional Recreation Centre (Beaumont)",
+ "ken nichols": "Ken Nichol Regional Recreation Centre (Beaumont)",
+ "beaumont": "Ken Nichol Regional Recreation Centre (Beaumont)",
+ "tlc": "TransAlta Tri Leisure Centre (Spruce Grove)",
+ "tri leisure": "TransAlta Tri Leisure Centre (Spruce Grove)",
+ "servus": "Servus Credit Union Place (St Albert)",
+ "mlc": "Morinville Leisure Centre",
+ "gfl": "GFL Twin Arena (Devon)",
+ "devon": "GFL Twin Arena (Devon)",
+ "bruderheim": "Karol Maschmeyer Arena (Bruderheim)",
+ "redwater": "Pembina Place (Redwater)"
+};
+let eventType = "practice";
+function setType(type) {
+ eventType = type;
+ document.getElementById("btnPractice").classList.toggle("active", type === "practice");
+ document.getElementById("btnGame").classList.toggle("active", type === "game");
+}
+function similarity(a, b) {
+ a = a.toLowerCase(); b = b.toLowerCase();
+ const matrix = Array.from({ length: a.length + 1 }, () => []);
+ for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+ for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+ for (let i = 1; i <= a.length; i++) {
+ for (let j = 1; j <= b.length; j++) {
+ const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+ matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+ }
+ }
+ return 1 - matrix[a.length][b.length] / Math.max(a.length, b.length);
+}
+function resolveArena(raw) {
+ const q = raw.trim().toLowerCase();
+ if (!q) return null;
+ if (ALIASES[q]) return ALIASES[q];
+ const names = Object.keys(ARENAS);
+ const exact = names.find(n => n.toLowerCase() === q);
+ if (exact) return exact;
+ const sub = names.find(n => n.toLowerCase().includes(q));
+ if (sub) return sub;
+ let best = null, bestScore = 0;
+ for (const n of names) {
+ const score = similarity(q, n);
+ if (score > bestScore) { bestScore = score; best = n; }
+ }
+ return bestScore >= 0.45 ? best : null;
+}
+const arenaInput = document.getElementById("arenaInput");
+const suggestionsBox = document.getElementById("suggestions");
+arenaInput.addEventListener("input", () => {
+ const q = arenaInput.value.trim().toLowerCase();
+ suggestionsBox.innerHTML = "";
+ document.getElementById("customBox").style.display = "none";
+ if (!q) { suggestionsBox.style.display = "none"; return; }
+ const matches = Object.keys(ARENAS).filter(n => n.toLowerCase().includes(q));
+ if (ALIASES[q] && !matches.includes(ALIASES[q])) matches.unshift(ALIASES[q]);
+ if (matches.length > 0) {
+ matches.slice(0, 6).forEach(name => {
+ const div = document.createElement("div");
+ div.className = "suggestion-item";
+ div.textContent = `${name} (${ARENAS[name]}m)`;
+ div.onclick = () => {
+ arenaInput.value = name;
+ suggestionsBox.style.display = "none";
+ };
+ suggestionsBox.appendChild(div);
+ });
+ suggestionsBox.style.display = "block";
+ } else {
+ suggestionsBox.style.display = "none";
+ }
+});
+function format12Hour(totalMins) {
+ totalMins = ((totalMins % 1440) + 1440) % 1440;
+ let h = Math.floor(totalMins / 60);
+ const m = totalMins % 60;
+ const ampm = h >= 12 ? "PM" : "AM";
+ h = h % 12 || 12;
+ return `${h}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+function calculate() {
+ suggestionsBox.style.display = "none";
+ const rawArena = arenaInput.value.trim();
+ const timeVal = document.getElementById("startTime").value;
+ if (!rawArena || !timeVal) return;
+ let matchedName = resolveArena(rawArena);
+ let driveMins = matchedName ? ARENAS[matchedName] : null;
+ if (!driveMins) {
+ document.getElementById("customBox").style.display = "block";
+ const customVal = parseInt(document.getElementById("customMins").value, 10);
+ if (!customVal || customVal <= 0) return;
+ matchedName = rawArena;
+ driveMins = customVal;
+ }
+ const [hh, mm] = timeVal.split(":").map(Number);
+ const startTotalMins = hh * 60 + mm;
+ const earlyMins = eventType === "practice" ? 30 : 60;
+ const wiggleMins = Math.max(5, Math.floor(driveMins / 15) * 5);
+ const arriveTotalMins = startTotalMins - earlyMins;
+ const leaveTotalMins = startTotalMins - (driveMins + earlyMins + wiggleMins);
+ document.getElementById("resArena").textContent = matchedName;
+ document.getElementById("resStart").textContent = format12Hour(startTotalMins);
+ document.getElementById("resArrive").textContent = `${format12Hour(arriveTotalMins)} (${earlyMins}m early)`;
+ document.getElementById("resDrive").textContent = `${driveMins} mins`;
+ document.getElementById("resWiggle").textContent = `+${wiggleMins} mins`;
+ document.getElementById("resLeave").textContent = format12Hour(leaveTotalMins);
+ document.getElementById("resultCard").style.display = "block";
+}
+</script>
+</body>
+</html>
