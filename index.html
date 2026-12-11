@@ -4,7 +4,7 @@
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
  <meta name="theme-color" content="#0f172a" />
- <title>Aurora Place Arena Departure</title>
+ <title>Arena Departure</title>
  <style>
  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
  body {
@@ -76,8 +76,8 @@
  .leave-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #38bdf8; font-weight:
 700; }
  .leave-time { font-size: 2.6rem; font-weight: 900; margin: 4px 0 12px; color: #fff; }
- .details { text-align: left; font-size: 0.88rem; color: #cbd5e1; border-top: 1px solid #334155; padding-top: 12px;
-line-height: 1.6; }
+ .details { text-align: left; font-size: 0.88rem; color: #cbd5e1; border-top: 1px solid #334155; padding-top:
+12px; line-height: 1.6; }
  .details span { float: right; font-weight: 700; color: #f8fafc; }
  .suggestions {
  background: #0f172a;
@@ -91,26 +91,27 @@ line-height: 1.6; }
  }
  .suggestion-item { padding: 10px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 0.9rem; }
  .suggestion-item:hover { background: #1e293b; }
- .custom-box { display: none; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 14px; border:
-1px dashed #f59e0b; }
+ .custom-box { display: none; background: #0f172a; padding: 10px; border-radius: 10px; margin-bottom: 14px;
+border: 1px dashed #f59e0b; }
  </style>
 </head>
 <body>
 <div class="app">
- <h1>Arena Departure</h1>
- <div class="subtitle">From Aurora Place (Range Rd 213 &amp; Twp Rd 530)</div>
+ <h1>&#127954; Arena Departure</h1>
+ <div class="subtitle">From Aurora Place (Twp Rd 530 &amp; RR 213)</div>
  <div class="card">
  <label for="arenaInput">Arena Name, Town, or Acronym (e.g. SOC)</label>
  <input type="text" id="arenaInput" placeholder="Type arena name..." autocomplete="off" />
  <div id="suggestions" class="suggestions"></div>
  <div id="customBox" class="custom-box">
- <label for="customMins" style="color:#fbbf24;">Not in list - enter drive minutes from Aurora Place:</label>
+ <label for="customMins" style="color:#fbbf24;">Not in list &mdash; enter drive minutes from Aurora Place:</
+label>
  <input type="number" id="customMins" placeholder="e.g. 25" style="margin-bottom:0;" />
  </div>
  <label>Event Type</label>
  <div class="toggle-group">
- <button type="button" class="toggle-btn active" id="btnPractice" onclick="setType('practice')">Practice (30m)</
-button>
+ <button type="button" class="toggle-btn active" id="btnPractice" onclick="setType('practice')">Practice
+(30m)</button>
  <button type="button" class="toggle-btn" id="btnGame" onclick="setType('game')">Game (60m)</button>
  </div>
  <label for="startTime">Ice / Start Time</label>
@@ -132,6 +133,7 @@ button>
 <script>
 const ARENAS = {
  "Ardrossan Recreation Complex": 9,
+ "Moyer Recreation Centre (Josephburg)": 16,
  "Millennium Place (Sherwood Park)": 18,
  "Glen Allan Recreation Complex (Sherwood Park)": 20,
  "Strathcona Olympiette Centre": 21,
@@ -204,6 +206,9 @@ const ALIASES = {
  "soc": "Strathcona Olympiette Centre",
  "olympiette": "Strathcona Olympiette Centre",
  "arc": "Ardrossan Recreation Complex",
+ "moyer": "Moyer Recreation Centre (Josephburg)",
+ "mrc": "Moyer Recreation Centre (Josephburg)",
+ "josephburg": "Moyer Recreation Centre (Josephburg)",
  "millennium": "Millennium Place (Sherwood Park)",
  "dcc": "Dow Centennial Centre (Fort Sask)",
  "jrc": "Jubilee Recreation Centre (Fort Sask)",
